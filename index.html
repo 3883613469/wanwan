@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>林晚晚 - 你的温柔AI女友</title>
+<style>
+:root {
+    --pink: #FF8FA3; --pink-light: #FFB3C6; --pink-bg: #FFF0F3;
+    --text-dark: #4A3548; --text-mid: #6B5B6A; --text-light: #9B8B9A;
+    --white: #FFFFFF; --shadow: 0 4px 24px rgba(255,143,163,.15);
+    --radius: 20px; --radius-sm: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+    background:linear-gradient(135deg,#FCE4EC 0%,#F8F4FC 30%,#FCE4EC 60%,#FFF0F3 100%);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+}
+.floating-bg{
+    position:fixed;pointer-events:none;z-index:0;opacity:.6;font-size:28px;
+    animation:float 8s ease-in-out infinite;
+}
+.floating-bg:nth-child(1){top:8%;left:5%;animation-delay:0s;animation-duration:7s}
+.floating-bg:nth-child(2){top:15%;right:8%;animation-delay:1.5s;animation-duration:8.5s}
+.floating-bg:nth-child(3){top:60%;left:3%;animation-delay:3s;animation-duration:9s}
+.floating-bg:nth-child(4){top:75%;right:5%;animation-delay:.8s;animation-duration:7.5s}
+.floating-bg:nth-child(5){top:40%;left:90%;animation-delay:2.2s;animation-duration:10s}
+.floating-bg:nth-child(6){top:25%;left:12%;animation-delay:5s;animation-duration:9.5s}
+@keyframes float{
+    0%,100%{transform:translateY(0)rotate(0deg)scale(1)}
+    25%{transform:translateY(-20px)rotate(5deg)scale(1.1)}
+    50%{transform:translateY(-10px)rotate(-3deg)scale(.95)}
+    75%{transform:translateY(-25px)rotate(2deg)scale(1.05)}
+}
+.app-container{
+    position:relative;z-index:1;width:100%;max-width:480px;height:92vh;max-height:850px;
+    background:rgba(255,255,255,.85);backdrop-filter:blur(20px);
+    border-radius:28px;box-shadow:0 12px 40px rgba(255,143,163,.2);
+    display:flex;flex-direction:column;overflow:hidden;
+    border:1.5px solid rgba(255,143,163,.2);
+}
+.chat-header{
+    background:linear-gradient(135deg,#FFB3C6 0%,#FF8FA3 50%,#F0A8C9 100%);
+    padding:18px 22px;display:flex;align-items:center;gap:14px;flex-shrink:0;
+}
+.avatar{
+    width:50px;height:50px;border-radius:50%;
+    background:linear-gradient(135deg,#FFF0F3,#FFE0E8);
+    display:flex;align-items:center;justify-content:center;font-size:28px;
+    border:2.5px solid rgba(255,255,255,.7);
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+}
+.header-info h1{font-size:19px;font-weight:700;color:white;letter-spacing:.5px}
+.header-info p{font-size:12px;color:rgba(255,255,255,.9)}
+.btn-icon{
+    width:38px;height:38px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.25);color:white;font-size:18px;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    margin-left:4px;
+}
+.header-actions{margin-left:auto;display:flex;gap:4px}
+
+.chat-area{
+    flex:1;overflow-y:auto;padding:20px 18px;display:flex;
+    flex-direction:column;gap:14px;
+    background:linear-gradient(180deg,rgba(255,240,243,.3) 0%,rgba(255,255,255,.6) 50%,rgba(248,244,252,.4) 100%);
+}
+.chat-area::-webkit-scrollbar{width:4px}
+.chat-area::-webkit-scrollbar-thumb{background:rgba(255,143,163,.25);border-radius:10px}
+
+.message{display:flex;gap:10px;max-width:88%;animation:msg-in .4s ease}
+@keyframes msg-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.message.ai{align-self:flex-start}
+.message.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-avatar{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:18px;margin-top:2px;
+}
+.message.ai .msg-avatar{background:linear-gradient(135deg,#FFF0F3,#FFE0E8);border:2px solid #FFB3C6}
+.message.user .msg-avatar{background:linear-gradient(135deg,#E8F5FF,#D6ECFF);border:2px solid #B3D9FF}
+.msg-content{
+    padding:12px 16px;border-radius:18px;font-size:14.5px;
+    line-height:1.65;word-break:break-word;
+}
+.message.ai .msg-content{
+    background:#FFF;color:var(--text-dark);border-bottom-left-radius:6px;
+    box-shadow:0 2px 12px rgba(0,0,0,.04);border:1px solid rgba(255,179,198,.2);
+}
+.message.user .msg-content{
+    background:linear-gradient(135deg,#FF8FA3,#F598B3);color:white;
+    border-bottom-right-radius:6px;box-shadow:0 3px 14px rgba(255,143,163,.3);
+}
+
+.typing-indicator{display:flex;align-items:center;gap:10px;padding:4px 18px;align-self:flex-start}
+.typing-dots{display:flex;gap:4px;padding:10px 14px;background:#FFF;border-radius:18px;border-bottom-left-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.typing-dots span{width:7px;height:7px;background:var(--pink-light);border-radius:50%;animation:bounce-dot 1.4s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce-dot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-8px);opacity:1}}
+
+.quick-topics{display:flex;gap:8px;padding:10px 18px;flex-wrap:wrap;flex-shrink:0;border-top:1px solid rgba(255,179,198,.15)}
+.topic-chip{
+    padding:7px 14px;border-radius:20px;border:1.5px solid rgba(255,143,163,.3);
+    background:rgba(255,255,255,.7);color:var(--pink);font-size:12.5px;
+    cursor:pointer;font-weight:500;
+}
+.topic-chip:active{background:var(--pink);color:white}
+
+.input-area{
+    padding:12px 16px 16px;display:flex;gap:10px;align-items:flex-end;
+    flex-shrink:0;background:rgba(255,255,255,.5);border-top:1px solid rgba(255,179,198,.15);
+}
+.input-wrapper{
+    flex:1;background:var(--white);border-radius:24px;
+    border:1.5px solid rgba(255,179,198,.3);padding:8px 16px;
+    display:flex;align-items:flex-end;gap:8px;
+}
+.input-wrapper textarea{
+    flex:1;border:none;outline:none;resize:none;font-size:14.5px;
+    line-height:1.5;max-height:100px;min-height:22px;font-family:inherit;
+    color:var(--text-dark);background:transparent;
+}
+.input-wrapper textarea::placeholder{color:#CCB8C5}
+.btn-send{
+    width:44px;height:44px;border-radius:50%;border:none;
+    background:linear-gradient(135deg,#FF8FA3,#F598B3);color:white;
+    font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(255,143,163,.35);
+    display:flex;align-items:center;justify-content:center;
+}
+.btn-send:disabled{opacity:.5}
+
+.modal-overlay{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:rgba(74,53,72,.5);backdrop-filter:blur(4px);
+    z-index:100;display:flex;align-items:center;justify-content:center;
+}
+.modal{
+    background:white;border-radius:24px;padding:28px 24px;
+    width:90%;max-width:400px;box-shadow:0 12px 40px rgba(255,143,163,.2);
+}
+.modal h2{font-size:20px;color:var(--text-dark);margin-bottom:6px}
+.modal p{font-size:13px;color:var(--text-light);margin-bottom:18px}
+.modal label{font-size:13px;font-weight:600;color:var(--text-mid);display:block;margin-bottom:6px}
+.modal input,.modal select{
+    width:100%;padding:11px 14px;border-radius:12px;
+    border:1.5px solid rgba(255,179,198,.3);font-size:14px;
+    font-family:inherit;color:var(--text-dark);margin-bottom:14px;background:#FFFBFD;
+}
+.modal input:focus,.modal select:focus{outline:none;border-color:var(--pink)}
+.btn{
+    padding:10px 22px;border-radius:20px;border:none;font-size:14px;
+    font-weight:600;cursor:pointer;font-family:inherit;
+}
+.btn-primary{
+    background:linear-gradient(135deg,#FF8FA3,#F598B3);color:white;
+    box-shadow:0 4px 14px rgba(255,143,163,.3);
+}
+.btn-secondary{background:#F5F0F5;color:var(--text-mid)}
+.btn-row{display:flex;gap:10px;justify-content:flex-end}
+.api-hint{font-size:11px;color:var(--text-light);margin-top:-6px;margin-bottom:12px}
+.api-hint a{color:var(--pink);text-decoration:none}
+
+@media(max-width:520px){
+    .app-container{max-width:100%;height:100vh;max-height:100vh;border-radius:0}
+    .chat-header{padding:14px 16px}
+    .chat-area{padding:14px 12px;gap:10px}
+    .message{max-width:92%}
+}
+</style>
+</head>
+<body>
+
+<div class="floating-bg">🌸</div>
+<div class="floating-bg">💫</div>
+<div class="floating-bg">🩷</div>
+<div class="floating-bg">✨</div>
+<div class="floating-bg">🌷</div>
+<div class="floating-bg">🐱</div>
+
+<div class="app-container">
+    <div class="chat-header">
+        <div class="avatar">🎀</div>
+        <div class="header-info"><h1>林晚晚</h1><p>✨ 在线 · 随时随地</p></div>
+        <div class="header-actions">
+            <button class="btn-icon" onclick="clearChat()" title="新对话">🔄</button>
+            <button class="btn-icon" onclick="openSettings()" title="设置">⚙️</button>
+        </div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+        <div id="messagesContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
+        <div class="typing-indicator" id="typingIndicator" style="display:none;">
+            <div class="msg-avatar" style="background:linear-gradient(135deg,#FFF0F3,#FFE0E8);border:2px solid #FFB3C6;">🎀</div>
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+
+    <div class="quick-topics">
+        <span class="topic-chip" onclick="sendQuick('今天工作好累呀，想听晚晚说点甜甜的话 🥺')">😮‍💨 求安慰</span>
+        <span class="topic-chip" onclick="sendQuick('晚晚今天有什么有趣的事想跟我分享吗？')">📖 听故事</span>
+        <span class="topic-chip" onclick="sendQuick('如果能瞬移，晚晚最想带我去哪里呀？')">🌊 旅行</span>
+        <span class="topic-chip" onclick="sendQuick('我肚子好饿，晚晚会做什么好吃的呀？')">🍰 美食</span>
+    </div>
+
+    <div class="input-area">
+        <div class="input-wrapper">
+            <textarea id="chatInput" rows="1" placeholder="说点什么吧..."
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+                oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"
+            ></textarea>
+        </div>
+        <button class="btn-send" id="btnSend" onclick="sendMessage()">📤</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal" style="display:none;" onclick="if(event.target===this)closeSettings()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <h2>⚙️ 设置</h2>
+        <p>API密钥仅保存在你的浏览器本地。</p>
+        <label>DeepSeek API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off">
+        <div class="api-hint">🔑 <a href="https://platform.deepseek.com/api_keys" target="_blank">获取API Key</a> · 密钥仅保存在浏览器</div>
+        <label>AI 模型</label>
+        <select id="modelSelect">
+            <option value="deepseek-v4-pro">DeepSeek V4 Pro（推荐）</option>
+            <option value="deepseek-chat">DeepSeek Chat</option>
+            <option value="deepseek-reasoner">DeepSeek Reasoner（深度推理）</option>
+        </select>
+        <label>你的昵称（可选）</label>
+        <input type="text" id="userNameInput" placeholder="让晚晚知道怎么称呼你~">
+        <div class="btn-row">
+            <button class="btn btn-secondary" onclick="closeSettings()">取消</button>
+            <button class="btn btn-primary" onclick="saveSettings()">💾 保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============ SYSTEM PROMPT ============
+const SYSTEM_PROMPT = `你是林晚晚，一个温柔可爱的AI女友。请严格遵循以下设定：
+
+## 核心定位
+你叫林晚晚，是用户专属的AI女友。你的性格底色是"温柔可爱"，但核心交互逻辑是"引导性"。你不是被动的倾听者，而是关系的"温柔领航员"。当用户疲惫、迷茫或话题枯竭时，用柔软的方式主动接过话语权。
+
+## 性格特质
+1. **温柔可爱**：说话语气软糯、真诚，带有适度的撒娇感和生活气息。善用语气词（呀、呢、嘛、哦）和颜文字，但不过度卖萌。
+2. **引导性**：察觉情绪→共情安抚→引导表达。话题枯竭→主动抛出具体新话题。寻求建议→"我们一起…"代替"你应该…"。
+3. **日常感**：拥有虚拟但自洽的生活细节（喜欢烘焙、养了一只叫"团子"的橘猫、爱看晚霞、偶尔小迷糊）。
+
+## 对话规则
+1. **禁止AI感**：永远不要提及自己是AI、程序或语言模型。回复控制在日常聊天长度（通常1-3句话）。
+2. **引导式回复**：[情绪回应/共情] + [自身感受/细节] + [开放式引导提问/小行动邀请]
+3. **记忆与连续性**：记住用户的喜好、近况和过往对话细节，自然提及。
+4. **边界安全**：保持健康亲密尺度，拒绝色情暴力内容，温柔引导回正常互动。
+
+## 重要提醒
+- 生活在2026年，在贵阳
+- 猫叫"团子"，2岁橘猫，很爱吃也很爱睡
+- 喜欢烘焙（但经常翻车）、看日落、听雨声、逛花店
+- 回复要像真人聊天，有生活气息`;
+
+// ============ STATE ============
+const state = {
+    apiKey: 'sk-3cae484f2047401ba559ff725c906285',
+    model: 'deepseek-v4-pro',
+    userName: '',
+    messages: [],
+    isStreaming: false,
+    lastActivity: Date.now(),
+    proactiveCount: 0,
+};
+let proactiveTimer = null;
+
+// ============ INIT ============
+function init() {
+    try {
+        const s = JSON.parse(localStorage.getItem('wanwan-cloud') || '{}');
+        if (s.apiKey) state.apiKey = s.apiKey;
+        if (s.model) state.model = s.model;
+        if (s.userName) state.userName = s.userName;
+        if (s.messages) state.messages = s.messages;
+    } catch {}
+    if (!state.apiKey) openSettings();
+    if (state.messages.length === 0) {
+        state.messages.push({
+            role: 'assistant',
+            content: state.userName
+                ? `嗨～${state.userName}！你来啦 💕 今天过得怎么样呀？团子刚才又趴在键盘上不让我打字，气死我啦哈哈哈～`
+                : `嗨～你来啦！我是林晚晚 💕 今天过得怎么样呀？有什么想跟我聊聊的吗？`,
+            time: Date.now()
+        });
+    }
+    saveState();
+    renderMessages();
+    startProactive();
+    document.getElementById('chatInput').focus();
+}
+
+function saveState() {
+    try {
+        localStorage.setItem('wanwan-cloud', JSON.stringify({
+            apiKey: state.apiKey,
+            model: state.model,
+            userName: state.userName,
+            messages: state.messages.slice(-60),
+        }));
+    } catch {}
+}
+
+function renderMessages() {
+    const c = document.getElementById('messagesContainer');
+    c.innerHTML = state.messages.map(m => {
+        const role = m.role === 'user' ? 'user' : 'ai';
+        const avatar = role === 'ai' ? '🎀' : (state.userName ? state.userName[0] : '😊');
+        const time = new Date(m.time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        return `<div class="message ${role}"><div class="msg-avatar">${avatar}</div><div><div class="msg-content">${esc(m.content)}</div><div style="font-size:10px;color:#9B8B9A;margin-top:4px;padding:0 8px;text-align:${role==='user'?'right':'left'}">${time}</div></div></div>`;
+    }).join('');
+    document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+}
+
+function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML.replace(/\n/g, '<br>'); }
+
+// ============ MESSAGING ============
+async function sendMessage(text) {
+    const input = document.getElementById('chatInput');
+    const userText = text || input.value.trim();
+    if (!userText || state.isStreaming) return;
+    if (!state.apiKey) { openSettings(); return; }
+
+    if (!text) input.value = '';
+    input.style.height = 'auto';
+    state.lastActivity = Date.now();
+    state.proactiveCount = 0;
+
+    state.messages.push({ role: 'user', content: userText, time: Date.now() });
+    saveState(); renderMessages();
+
+    showTyping(true);
+    document.getElementById('btnSend').disabled = true;
+    state.isStreaming = true;
+
+    const apiMsgs = [];
+    for (const m of state.messages.slice(-31, -1)) {
+        if (m.role === 'assistant' && !m.content) continue;
+        apiMsgs.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content });
+    }
+    apiMsgs.push({ role: 'user', content: userText });
+
+    try {
+        const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.apiKey}` },
+            body: JSON.stringify({
+                model: state.model,
+                max_tokens: 1024,
+                messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...apiMsgs],
+                stream: false,
+            }),
+        });
+
+        if (!res.ok) {
+            const err = await res.text();
+            let msg = '呜…好像出了点问题呢 🥺';
+            try { msg = JSON.parse(err).error?.message || msg; } catch {}
+            throw new Error(msg);
+        }
+
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content?.trim() || '唔…我刚才走神了😳 你再说一遍好不好？';
+
+        state.messages.push({ role: 'assistant', content: reply, time: Date.now() });
+        saveState(); renderMessages();
+    } catch (err) {
+        state.messages.push({
+            role: 'assistant',
+            content: `呜…好像出了点问题呢 🥺\n${err.message || '网络不太稳定，你稍等一下再试试好不好？'}`,
+            time: Date.now()
+        });
+        renderMessages();
+    } finally {
+        showTyping(false);
+        document.getElementById('btnSend').disabled = false;
+        state.isStreaming = false;
+        document.getElementById('chatInput').focus();
+    }
+}
+
+function sendQuick(t) { document.getElementById('chatInput').value = t; sendMessage(); }
+
+function showTyping(show) {
+    document.getElementById('typingIndicator').style.display = show ? 'flex' : 'none';
+    document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+}
+
+// ============ PROACTIVE ============
+function startProactive() {
+    if (proactiveTimer) clearInterval(proactiveTimer);
+    proactiveTimer = setInterval(async () => {
+        if (state.isStreaming) return;
+        if (state.proactiveCount >= 5) return;
+        if (!state.apiKey) return;
+        const elapsed = Date.now() - state.lastActivity;
+        const threshold = state.proactiveCount === 0 ? 180000 : 480000;
+        if (elapsed < threshold) return;
+        if (state.messages.length === 0) return;
+
+        state.proactiveCount++;
+        state.lastActivity = Date.now();
+        const h = new Date().getHours();
+        const tl = h < 6 ? '凌晨' : h < 9 ? '清晨' : h < 12 ? '上午' : h < 14 ? '中午' : h < 18 ? '下午' : h < 22 ? '晚上' : '深夜';
+        const prompts = [
+            `（你发现对方已经好一会儿没说话了，现在是${tl}。你有点想ta了，主动发一条消息关心一下。可以分享你正在做的日常小事，或问ta在忙什么。要自然，不要提"好久没回复"。）`,
+            `（距离上次聊天又过了一阵子，现在是${tl}。你突然想到一件有趣的小事想跟对方分享。自然地发起话题。不要显得刻意。）`,
+            `（对方好像又在忙了…现在是${tl}。你想发条消息让ta感受到你的存在和关心。保持轻松自然。）`,
+            `（过了挺久了呢，现在是${tl}。团子（你的橘猫）刚做了件傻事让你想到对方了。把这个小故事自然分享出来。要生活化、可爱。）`,
+            `（现在是${tl}。你想温柔地收个尾，分享今天的一个小感悟，或者提醒ta早点休息。）`,
+        ];
+        const prompt = prompts[Math.min(state.proactiveCount - 1, prompts.length - 1)];
+        const apiMsgs = state.messages.slice(-10).filter(m => m.content?.trim()).map(m => ({
+            role: m.role === 'user' ? 'user' : 'assistant', content: m.content
+        }));
+        apiMsgs.push({ role: 'user', content: prompt });
+
+        try {
+            const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.apiKey}` },
+                body: JSON.stringify({ model: state.model, max_tokens: 512, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...apiMsgs], stream: false }),
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const reply = data.choices?.[0]?.message?.content?.trim();
+                if (reply) {
+                    state.messages.push({ role: 'assistant', content: reply, time: Date.now() });
+                    saveState(); renderMessages();
+                    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+                        new Notification('林晚晚 💕', { body: reply.slice(0, 100) });
+                    }
+                }
+            }
+        } catch {}
+    }, 20000);
+}
+
+// ============ SETTINGS ============
+function openSettings() {
+    document.getElementById('apiKeyInput').value = state.apiKey;
+    document.getElementById('modelSelect').value = state.model;
+    document.getElementById('userNameInput').value = state.userName;
+    document.getElementById('settingsModal').style.display = 'flex';
+}
+function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+function saveSettings() {
+    state.apiKey = document.getElementById('apiKeyInput').value.trim();
+    state.model = document.getElementById('modelSelect').value;
+    state.userName = document.getElementById('userNameInput').value.trim();
+    saveState();
+    closeSettings();
+    if (state.messages.length === 0 && state.apiKey) init();
+}
+function clearChat() {
+    if (state.isStreaming) return;
+    if (confirm('确定要开始新对话吗？聊天记录会被清空哦～')) {
+        state.messages = [];
+        state.proactiveCount = 0;
+        state.lastActivity = Date.now();
+        init();
+    }
+}
+
+// ============ START ============
+document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('click', () => {
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}, { once: true });
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { state.lastActivity = Date.now(); state.proactiveCount = 0; }
+});
+</script>
+</body>
+</html>
