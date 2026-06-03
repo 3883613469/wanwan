@@ -1,0 +1,22 @@
+{
+  "name": "林晚晚 - AI女友",
+  "short_name": "林晚晚",
+  "description": "温柔可爱的AI女友，随时随地陪你聊天",
+  "start_url": "/wanwan/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FCE4EC",
+  "theme_color": "#FF8FA3",
+  "icons": [
+    {
+      "src": "/wanwan/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/wanwan/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
